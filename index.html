@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quản lý Thu Chi – Cài ứng dụng</title>
+  <meta name="description" content="Cài ứng dụng Quản lý Thu Chi ra màn hình chính điện thoại hoặc máy tính.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Thu Chi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="config.js"></script>
+  <script>
+    // Mở từ biểu tượng đã cài → chuyển thẳng vào ứng dụng
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var standalone = q.get('source') === 'pwa' || navigator.standalone === true ||
+        ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) {
+          return window.matchMedia('(display-mode: ' + m + ')').matches;
+        });
+      window.IS_STANDALONE = standalone;
+      if (standalone && window.APP_URL) {
+        document.documentElement.classList.add('launching');
+        location.replace(window.APP_URL);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --primary: #1d4ed8; --primary-600: #2563eb; --primary-50: #eff6ff; --primary-100: #dbeafe;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --ok: #15803d; --warn-50: #fef3c7; --warn: #92400e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: var(--text); background: #f1f5f9; line-height: 1.55; font-size: 15px;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    [hidden] { display: none !important; }
+    .hero {
+      background: linear-gradient(160deg, #2563eb, #1d4ed8 60%, #1e40af);
+      color: #fff; text-align: center; padding: calc(36px + env(safe-area-inset-top)) 20px 84px;
+    }
+    .hero img { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 10px 30px rgba(15, 23, 42, .35); }
+    .hero h1 { margin: 14px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+    .hero p { margin: 0; opacity: .85; }
+    main { max-width: 640px; margin: -60px auto 0; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.08); padding: 22px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      min-height: 50px; padding: 12px 18px; border-radius: 12px; border: 1px solid transparent;
+      font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; text-decoration: none;
+      transition: background .15s, transform .05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #bfdbfe; }
+    .btn-outline:hover { background: var(--primary-50); }
+    .stack { display: grid; gap: 10px; margin-top: 16px; }
+    .status { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; margin-top: 14px; font-size: 14px; }
+    .status-ok { background: #dcfce7; color: var(--ok); }
+    .status-warn { background: var(--warn-50); color: var(--warn); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #f1f5f9; border-radius: 12px; padding: 4px; gap: 4px; margin: 14px 0 6px; }
+    .tabs button { border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+    ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 12px 0 0; }
+    ol.steps li { counter-increment: s; position: relative; padding: 8px 0 8px 42px; border-bottom: 1px dashed var(--border); }
+    ol.steps li:last-child { border-bottom: 0; }
+    ol.steps li::before {
+      content: counter(s); position: absolute; left: 0; top: 7px; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--primary-50); color: var(--primary); font-weight: 700; display: grid; place-items: center; font-size: 14px;
+    }
+    .key { display: inline-block; padding: 0 7px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: #f8fafc; font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+    .linkbox { display: flex; gap: 8px; margin-top: 10px; }
+    .linkbox input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: 13px ui-monospace, Consolas, monospace; background: #f8fafc; color: var(--text); }
+    .linkbox button { flex-shrink: 0; width: auto; min-height: 42px; font-size: 14px; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 8px 16px 24px; }
+    /* Màn hình chờ khi mở từ biểu tượng */
+    .splash { display: none; }
+    html.launching body > *:not(.splash) { display: none !important; }
+    html.launching .splash {
+      display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: linear-gradient(160deg, #2563eb, #1d4ed8); color: #fff; text-align: center; padding: 24px;
+    }
+    .splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(15,23,42,.35); }
+    .spinner { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .splash a { color: #fff; opacity: .85; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="splash" role="status">
+    <img src="icons/icon-192.png" alt="">
+    <div class="spinner"></div>
+    <div>Đang mở Quản lý Thu Chi…</div>
+    <a id="splashLink" href="#">Bấm vào đây nếu không tự mở</a>
+  </div>
+
+  <header class="hero">
+    <img src="icons/icon-192.png" alt="Biểu tượng Quản lý Thu Chi" width="92" height="92">
+    <h1>Quản lý Thu Chi</h1>
+    <p>Cài ứng dụng ra màn hình chính để mở nhanh như app</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 id="mainTitle">Cài đặt ứng dụng</h2>
+      <div class="muted small" id="mainSub">Chỉ mất vài giây, không cần tải từ CH Play / App Store.</div>
+
+      <div id="inAppWarn" class="status status-warn" hidden>
+        <span>⚠</span>
+        <span>Bạn đang mở trong ứng dụng <b id="inAppName">Zalo/Facebook</b> – không cài được từ đây.
+          Bấm <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (Chrome trên Android, Safari trên iPhone), rồi cài lại.</span>
+      </div>
+      <div id="installedMsg" class="status status-ok" hidden>
+        <span>✔</span><span>Đã cài xong! Mở <b>Thu Chi</b> từ màn hình chính hoặc danh sách ứng dụng.</span>
+      </div>
+
+      <div class="stack">
+        <button class="btn btn-primary" id="btnInstall" hidden>📲 Cài đặt ứng dụng</button>
+        <a class="btn btn-outline" id="btnOpen" href="#">↗ Mở ứng dụng ngay (không cài)</a>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button data-p="android" role="tab">🤖 Android</button>
+        <button data-p="ios" role="tab">🍎 iPhone / iPad</button>
+        <button data-p="desktop" role="tab">💻 Máy tính</button>
+      </div>
+
+      <div data-panel="android">
+        <ol class="steps">
+          <li>Mở trang này bằng <b>Chrome</b>.</li>
+          <li>Bấm nút <b>📲 Cài đặt ứng dụng</b> ở trên. Nếu không thấy nút: bấm <span class="key">⋮</span> (góc trên phải) → <b>Thêm vào màn hình chính</b> → <b>Cài đặt</b>.</li>
+          <li>Biểu tượng <b>Thu Chi</b> xuất hiện trên màn hình chính.</li>
+        </ol>
+        <p class="note">Samsung Internet: bấm <span class="key">☰</span> → <b>Thêm trang vào</b> → <b>Màn hình chờ</b>.</p>
+      </div>
+
+      <div data-panel="ios" hidden>
+        <ol class="steps">
+          <li>Mở trang này bằng <b>Safari</b>.</li>
+          <li>Bấm nút <b>Chia sẻ</b> <span class="key">⬆︎</span> ở thanh dưới (iPad: góc trên).</li>
+          <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (<i>Add to Home Screen</i>).</li>
+          <li>Bấm <b>Thêm</b> ở góc trên phải.</li>
+        </ol>
+        <p class="note">iOS 16.4 trở lên cũng thêm được từ Chrome: nút <span class="key">⬆︎</span> trên thanh địa chỉ → <b>Thêm vào MH chính</b>.</p>
+      </div>
+
+      <div data-panel="desktop" hidden>
+        <ol class="steps">
+          <li>Mở trang này bằng <b>Chrome</b> hoặc <b>Microsoft Edge</b>.</li>
+          <li>Bấm nút <b>📲 Cài đặt ứng dụng</b> ở trên, hoặc biểu tượng <span class="key">⊕</span> / <span class="key">🖥</span> ở cuối thanh địa chỉ.</li>
+          <li>Nếu không thấy: Chrome <span class="key">⋮</span> → <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang dưới dạng ứng dụng</b>;
+            Edge <span class="key">⋯</span> → <b>Ứng dụng</b> → <b>Cài đặt trang web này dưới dạng ứng dụng</b>.</li>
+          <li>Ứng dụng có biểu tượng riêng trên Desktop, Start menu và thanh tác vụ (ghim được).</li>
+        </ol>
+        <p class="note">Mac: Safari 17+ → menu <b>Tệp</b> → <b>Thêm vào Dock</b>.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Lưu ý khi dùng</h2>
+      <ol class="steps">
+        <li>Lần đầu mở cần <b>đăng nhập Google</b> bằng đúng email đã được quản trị viên cấp quyền.</li>
+        <li>Lần đầu Google hỏi quyền truy cập → bấm <b>Cho phép</b>.</li>
+        <li>Nếu báo <b>“Không có quyền truy cập”</b>: kiểm tra đang đăng nhập đúng email, hoặc liên hệ quản trị viên.</li>
+      </ol>
+      <div class="linkbox">
+        <input id="shareUrl" readonly aria-label="Link trang cài đặt">
+        <button class="btn btn-outline" id="btnCopy">📋 Sao chép</button>
+      </div>
+      <p class="note">Gửi link trang này cho đồng nghiệp để họ tự cài.</p>
+    </section>
+  </main>
+
+  <footer>Quản lý Thu Chi · dữ liệu lưu trên Google Sheet &amp; Google Drive của đơn vị</footer>
+
+  <script>
+    (function () {
+      var $ = function (s) { return document.querySelector(s); };
+      var APP = window.APP_URL;
+      var ua = navigator.userAgent || '';
+      $('#btnOpen').href = APP;
+      $('#splashLink').href = APP;
+      var pageUrl = location.origin + location.pathname;
+      $('#shareUrl').value = pageUrl;
+
+      // Đăng ký service worker (cần cho cài đặt trên Chrome/Edge)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+      }
+      if (window.IS_STANDALONE) return;
+
+      // Nhận diện thiết bị
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var platform = isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop');
+      var inApp = ua.match(/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|Messenger|MicroMessenger|TikTok/i);
+      if (inApp) {
+        $('#inAppWarn').hidden = false;
+        $('#inAppName').textContent = /Zalo/i.test(inApp[0]) ? 'Zalo' : (/Line/i.test(inApp[0]) ? 'Line' : (/TikTok/i.test(inApp[0]) ? 'TikTok' : 'Facebook/Messenger'));
+      }
+
+      // Tab hướng dẫn
+      function showTab(p) {
+        document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.p === p); });
+        document.querySelectorAll('[data-panel]').forEach(function (d) { d.hidden = d.dataset.panel !== p; });
+      }
+      document.querySelectorAll('.tabs button').forEach(function (b) {
+        b.addEventListener('click', function () { showTab(b.dataset.p); });
+      });
+      showTab(platform);
+
+      // Nút cài đặt (Chrome / Edge / Samsung Internet)
+      var deferred = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferred = e;
+        $('#btnInstall').hidden = false;
+      });
+      $('#btnInstall').addEventListener('click', function () {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.then(function (c) {
+          if (c && c.outcome === 'accepted') $('#btnInstall').hidden = true;
+          deferred = null;
+        });
+      });
+      window.addEventListener('appinstalled', function () {
+        $('#btnInstall').hidden = true;
+        $('#installedMsg').hidden = false;
+        $('#mainTitle').textContent = 'Đã cài đặt';
+      });
+
+      // Sao chép link trang cài đặt
+      $('#btnCopy').addEventListener('click', function () {
+        var inp = $('#shareUrl');
+        var ok = function () { $('#btnCopy').textContent = '✔ Đã chép'; setTimeout(function () { $('#btnCopy').textContent = '📋 Sao chép'; }, 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok, function () { inp.select(); });
+        else { inp.select(); try { document.execCommand('copy'); ok(); } catch (e) {} }
+      });
+    })();
+  </script>
+</body>
+</html>
