@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Quản lý Thu Chi – Cài ứng dụng</title>
   <meta name="description" content="Cài ứng dụng Quản lý Thu Chi ra màn hình chính điện thoại hoặc máy tính.">
-  <meta name="theme-color" content="#1d4ed8">
+  <meta name="theme-color" content="#e95815">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -32,7 +32,7 @@
   </script>
   <style>
     :root {
-      --primary: #1d4ed8; --primary-600: #2563eb; --primary-50: #eff6ff; --primary-100: #dbeafe;
+      --primary: #d9480f; --primary-600: #e95815; --primary-50: #fff4ed; --primary-100: #ffe4d1;
       --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --ok: #15803d; --warn-50: #fef3c7; --warn: #92400e;
     }
     * { box-sizing: border-box; }
@@ -44,12 +44,13 @@
     }
     [hidden] { display: none !important; }
     .hero {
-      background: linear-gradient(160deg, #2563eb, #1d4ed8 60%, #1e40af);
+      background: linear-gradient(160deg, #f97316, #e95815 55%, #c2410c);
       color: #fff; text-align: center; padding: calc(36px + env(safe-area-inset-top)) 20px 84px;
     }
-    .hero img { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 10px 30px rgba(15, 23, 42, .35); }
+    .hero img { width: 104px; height: 104px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.6), 0 10px 30px rgba(15, 23, 42, .3); }
     .hero h1 { margin: 14px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
-    .hero p { margin: 0; opacity: .85; }
+    .hero p { margin: 0; opacity: .9; }
+    .hero .org { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; margin-top: 2px; }
     main { max-width: 640px; margin: -60px auto 0; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
     .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.08); padding: 22px; margin-bottom: 16px; }
     .card h2 { margin: 0 0 6px; font-size: 18px; }
@@ -63,8 +64,8 @@
     }
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #1e40af; }
-    .btn-outline { background: #fff; color: var(--primary); border-color: #bfdbfe; }
+    .btn-primary:hover { background: #c2410c; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #fed7aa; }
     .btn-outline:hover { background: var(--primary-50); }
     .stack { display: grid; gap: 10px; margin-top: 16px; }
     .status { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; margin-top: 14px; font-size: 14px; }
@@ -91,9 +92,9 @@
     html.launching body > *:not(.splash) { display: none !important; }
     html.launching .splash {
       display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      background: linear-gradient(160deg, #2563eb, #1d4ed8); color: #fff; text-align: center; padding: 24px;
+      background: linear-gradient(160deg, #f97316, #e95815 55%, #c2410c); color: #fff; text-align: center; padding: 24px;
     }
-    .splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(15,23,42,.35); }
+    .splash img { width: 110px; height: 110px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.6), 0 10px 30px rgba(15,23,42,.3); }
     .spinner { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .splash a { color: #fff; opacity: .85; font-size: 14px; }
@@ -101,15 +102,16 @@
 </head>
 <body>
   <div class="splash" role="status">
-    <img src="icons/icon-192.png" alt="">
+    <img src="icons/logo-256.png" alt="">
     <div class="spinner"></div>
     <div>Đang mở Quản lý Thu Chi…</div>
     <a id="splashLink" href="#">Bấm vào đây nếu không tự mở</a>
   </div>
 
   <header class="hero">
-    <img src="icons/icon-192.png" alt="Biểu tượng Quản lý Thu Chi" width="92" height="92">
+    <img src="icons/logo-256.png" alt="Logo Bình An Service and Consultant JSC" width="104" height="104">
     <h1>Quản lý Thu Chi</h1>
+    <div class="org">Bình An Service and Consultant JSC</div>
     <p>Cài ứng dụng ra màn hình chính để mở nhanh như app</p>
   </header>
 
@@ -184,7 +186,7 @@
     </section>
   </main>
 
-  <footer>Quản lý Thu Chi · dữ liệu lưu trên Google Sheet &amp; Google Drive của đơn vị</footer>
+  <footer>© Bình An Service and Consultant JSC · Quản lý Thu Chi</footer>
 
   <script>
     (function () {

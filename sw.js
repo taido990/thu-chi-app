@@ -1,5 +1,5 @@
 /* Service worker – lưu đệm trang cài đặt để mở nhanh, kể cả khi mạng chập chờn. */
-const CACHE = 'thuchi-launcher-v1';
+const CACHE = 'thuchi-launcher-v2';
 const SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const SHELL = [
   './favicon.ico',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/logo-256.png',
   './icons/maskable-192.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png'
